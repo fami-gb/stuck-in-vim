@@ -3,5 +3,6 @@
   "name": "stuck-in-vim",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
+  "previews": {},
   "routes": [{ "pattern": "stuck-in-vim.2424013.xyz", "custom_domain": true }]
 }

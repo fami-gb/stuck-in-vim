@@ -1,11 +1,13 @@
 import { parseLevel, move, collect, createParser, allowed, charAt } from './engine.js';
 import { LEVELS } from './levels.js';
+import { sfx, playMove, playGem, playBump, playUndo, playClear } from './sfx.js';
 
 const $ = id => document.getElementById(id);
 const parser = createParser();
 // localStorage may be missing (sandboxed frames); the game still works without saving.
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let idx = Number(store.get('hjkl.level') || 0);
+sfx.on = store.get('hjkl.sound') !== 'off';
 let lv, pos, mask, keys, history, lastFind, cleared, cmdline = null, flash = false;
 
 const best = () => JSON.parse(store.get('hjkl.best') || '{}');
@@ -43,7 +45,7 @@ function render() {
   if (cmdline !== null) msg(':' + cmdline);
 }
 
-function bump() { flash = true; render(); setTimeout(() => { flash = false; render(); }, 120); }
+function bump() { playBump(); flash = true; render(); setTimeout(() => { flash = false; render(); }, 120); }
 
 function runCommand(c) {
   const [name, arg] = c.trim().split(/\s+/);
@@ -51,6 +53,11 @@ function runCommand(c) {
   if (name === 'n') return load(idx + 1);
   if (name === 'N' || name === 'prev') return load(idx - 1);
   if (name === 'e' && arg) return load(Number(arg) - 1);
+  if (name === 'set' && (arg === 'sound' || arg === 'nosound')) {
+    sfx.on = arg === 'sound';
+    store.set('hjkl.sound', sfx.on ? 'on' : 'off');
+    return msg(sfx.on ? '効果音 ON' : '効果音 OFF');
+  }
   msg(`E492: Not an editor command: ${c}`, 'err');
 }
 
@@ -68,13 +75,18 @@ function apply(cmd) {
   const q = move(lv, mask, pos, cmd);
   if (!q) return bump();
   history.push([pos, mask]);
+  const before = mask;
+  const dist = Math.abs(q[0] - pos[0]) + Math.abs(q[1] - pos[1]);
   pos = q; mask = collect(lv, mask, q);
   if (mask === (1 << lv.gems.length) - 1) win();
+  else if (mask !== before) playGem(lv.gems.filter((_, i) => mask & (1 << i)).length);
+  else playMove(dist);
   render();
 }
 
 function win() {
   cleared = true;
+  playClear();
   const par = LEVELS[idx].par, s = stars(keys, par);
   const b = best();
   if (!b[idx] || keys < b[idx]) { b[idx] = keys; store.set('hjkl.best', JSON.stringify(b)); }
@@ -105,7 +117,7 @@ document.addEventListener('keydown', e => {
   if (k === 'Enter' || k === 'Backspace') return;
   if (k === 'u' && !parser.pending) {
     if (!history.length) { msg('Already at oldest change'); return render(); }
-    keys++; [pos, mask] = history.pop(); return render();
+    keys++; [pos, mask] = history.pop(); playUndo(); return render();
   }
   keys++;
   const cmd = parser.feed(k);
