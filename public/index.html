@@ -27,6 +27,16 @@
   #cmd.err { color:var(--err); }
   #cmd.ok { color:var(--ok); }
   #help { color:var(--dim); font-size:13px; max-width:760px; text-align:center; line-height:1.7; }
+  .wave { display:inline-block; animation: wave .5s ease-out both; }
+  @keyframes wave { 0% { transform:none; } 40% { transform:translateY(-6px); color:var(--gem); } 100% { transform:none; } }
+  #term { transition: transform .6s ease-in, opacity .6s ease-in; }
+  #term.closing { transform: scaleY(0.02); opacity:.4; }
+  #term.shell { min-width:min(640px, 92vw); padding:18px 22px; }
+  #shell { margin:0; font-size:18px; line-height:1.5; white-space:pre-wrap; }
+  #shell .dim { color:var(--dim); }
+  #shell .g { color:var(--gem); }
+  #shell .big { font-size:34px; color:var(--ok); font-weight:bold; }
+  @media (prefers-reduced-motion: reduce) { .wave { animation:none; } #term { transition:none; } }
   kbd { border:1px solid var(--wall); border-radius:3px; padding:0 4px; color:var(--fg); }
 </style>
 </head>
@@ -40,7 +50,7 @@
   </div>
   <div id="help">
     <span class="g">*</span> を全部集めるとクリア。少ない打鍵数ほど ★ が増えます。<br>
-    <kbd>u</kbd> 戻す　<kbd>Esc</kbd> 入力取消　<kbd>:r</kbd> やり直し　<kbd>:n</kbd> / <kbd>:N</kbd> 次 / 前のステージ　<kbd>:e 3</kbd> ステージ3へ　<kbd>:set nosound</kbd> 消音
+    <kbd>u</kbd> 戻す　<kbd>Esc</kbd> 入力取消　<kbd>:r</kbd> やり直し　<kbd>:q</kbd> 脱出（全クリア後）　<kbd>:n</kbd> / <kbd>:N</kbd> 次 / 前のステージ　<kbd>:e 3</kbd> ステージ3へ　<kbd>:set nosound</kbd> 消音
   </div>
   <script type="module" src="main.js"></script>
 </body>
