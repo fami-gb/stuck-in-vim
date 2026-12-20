@@ -5,40 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>stuck in vim — vimmer のためのゲーム</title>
 <meta name="claude:search" content="A browser puzzle game played with vim motions. Move a cursor through a dark terminal-style text buffer with hjkl, counts, w/b/e, 0/^/$, f/t and gg/G to collect every star in as few keystrokes as possible. Looks like a vim editor with line numbers, a status line and a command line.">
-<style>
-  :root { --bg:#1d2021; --fg:#ebdbb2; --dim:#665c54; --wall:#504945; --gem:#fabd2f; --cur:#83a598; --ok:#b8bb26; --err:#fb4934; --bar:#3c3836; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg);
-    font-family: "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace; }
-  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; }
-  h1 { font-size:14px; font-weight:normal; color:var(--dim); margin:0; letter-spacing:.1em; }
-  #hint { min-height:1.6em; font-size:15px; }
-  #term { background:#282828; border:1px solid var(--bar); border-radius:6px; overflow:hidden; box-shadow:0 10px 40px #0008; }
-  #buf { margin:0; padding:10px 14px 10px 0; font-size:20px; line-height:1.35; white-space:pre; }
-  .ln { color:var(--dim); display:inline-block; width:3.5ch; text-align:right; margin-right:1.5ch; }
-  .ln.cur { color:var(--gem); }
-  .w { color:var(--wall); }
-  .g { color:var(--gem); font-weight:bold; }
-  .c { background:var(--cur); color:#1d2021; }
-  .c.flash { background:var(--err); }
-  #status { display:flex; justify-content:space-between; background:var(--bar); padding:2px 10px; font-size:14px; white-space:pre; }
-  #mode { background:var(--ok); color:#1d2021; padding:0 6px; font-weight:bold; }
-  #cmd { padding:2px 10px; font-size:14px; min-height:1.6em; white-space:pre; }
-  #cmd.err { color:var(--err); }
-  #cmd.ok { color:var(--ok); }
-  #help { color:var(--dim); font-size:13px; max-width:760px; text-align:center; line-height:1.7; }
-  .wave { display:inline-block; animation: wave .5s ease-out both; }
-  @keyframes wave { 0% { transform:none; } 40% { transform:translateY(-6px); color:var(--gem); } 100% { transform:none; } }
-  #term { transition: transform .6s ease-in, opacity .6s ease-in; }
-  #term.closing { transform: scaleY(0.02); opacity:.4; }
-  #term.shell { min-width:min(640px, 92vw); padding:18px 22px; }
-  #shell { margin:0; font-size:18px; line-height:1.5; white-space:pre-wrap; }
-  #shell .dim { color:var(--dim); }
-  #shell .g { color:var(--gem); }
-  #shell .big { font-size:34px; color:var(--ok); font-weight:bold; }
-  @media (prefers-reduced-motion: reduce) { .wave { animation:none; } #term { transition:none; } }
-  kbd { border:1px solid var(--wall); border-radius:3px; padding:0 4px; color:var(--fg); }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>stuck in vim — :q できるまで帰れない</h1>
@@ -50,7 +17,7 @@
   </div>
   <div id="help">
     <span class="g">*</span> を全部集めるとクリア。少ない打鍵数ほど ★ が増えます。<br>
-    <kbd>u</kbd> 戻す　<kbd>Esc</kbd> 入力取消　<kbd>:r</kbd> やり直し　<kbd>:q</kbd> 脱出（全クリア後）　<kbd>:n</kbd> / <kbd>:N</kbd> 次 / 前のステージ　<kbd>:e 3</kbd> ステージ3へ　<kbd>:set nosound</kbd> 消音
+    <kbd>u</kbd> 戻す　<kbd>Esc</kbd> 入力取消　<kbd>:r</kbd> やり直し　<kbd>:q</kbd> 脱出（全クリア後）　<kbd>:n</kbd> / <kbd>:N</kbd> 次 / 前のステージ　<kbd>:e 3</kbd> ステージ3へ　<kbd>:set nosound</kbd> 消音<br><kbd>:e fix</kbd> 謎解きモード（壊れたコードを vim で直す）
   </div>
   <script type="module" src="main.js"></script>
 </body>

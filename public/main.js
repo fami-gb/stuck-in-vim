@@ -55,6 +55,7 @@ function runCommand(c) {
   if (name === 'r' || name === 'e!') return load(idx);
   if (name === 'n') return load(idx + 1);
   if (name === 'N' || name === 'prev') return load(idx - 1);
+  if (name === 'e' && arg === 'fix') { location.href = 'fix.html'; return; }
   if (name === 'e' && arg) return load(Number(arg) - 1);
   if (name === 'set' && (arg === 'sound' || arg === 'nosound')) {
     sfx.on = arg === 'sound';

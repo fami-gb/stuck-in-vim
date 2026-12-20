@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stuck in vim — 謎解きモード</title>
+<meta name="claude:search" content="Puzzle mode of a vim game: a broken JavaScript function is shown in a terminal-style vim editor, and the player fixes it with real vim editing commands (cw, x, r, dd, p, ci(, dot repeat) and runs it with :w. Error messages are the clues; fewer keystrokes earn more stars.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .c.ins { background:none; color:inherit; box-shadow: inset 2px 0 0 var(--cur); }
+  #mode.insert { background:var(--gem); }
+  #out { padding:2px 10px 8px; font-size:14px; min-height:1.6em; white-space:pre-wrap; color:var(--dim); max-width:80ch; }
+  #out.err { color:var(--err); }
+  #out.ok { color:var(--ok); }
+</style>
+</head>
+<body>
+  <h1>stuck in vim — 謎解きモード: 壊れたコードを直せ</h1>
+  <div id="hint"></div>
+  <div id="term">
+    <pre id="buf"></pre>
+    <div id="status"><span><span id="mode">NORMAL</span> <span id="info"></span></span><span id="ruler"></span></div>
+    <div id="cmd"></div>
+    <div id="out"></div>
+  </div>
+  <div id="help">
+    コードを直して <kbd>:w</kbd> で実行。テストが通ればクリア。少ない打鍵数ほど ★ が増えます（:コマンドは数えません）。<br>
+    <kbd>x</kbd> <kbd>r</kbd> <kbd>cw</kbd> <kbd>ciw</kbd> <kbd>ci(</kbd> <kbd>dd</kbd> <kbd>p</kbd> <kbd>i</kbd> <kbd>a</kbd> <kbd>o</kbd> <kbd>.</kbd> <kbd>u</kbd> などが使えます。
+    <kbd>:r</kbd> やり直し　<kbd>:n</kbd> / <kbd>:N</kbd> 次 / 前　<kbd>:e 3</kbd> 問題3へ　<kbd>:q</kbd> 通常モードへ戻る
+  </div>
+  <script type="module" src="fix.js"></script>
+</body>
+</html>
