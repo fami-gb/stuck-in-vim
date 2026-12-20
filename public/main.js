@@ -5,7 +5,7 @@ import { sfx, playMove, playGem, playBump, playUndo, playClear, playEnding } fro
 const $ = id => document.getElementById(id);
 const parser = createParser();
 // localStorage may be missing (sandboxed frames); the game still works without saving.
-const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 let idx = Number(store.get('hjkl.level') || 0);
 sfx.on = store.get('hjkl.sound') !== 'off';
 let lv, pos, mask, keys, history, lastFind, cleared, cmdline = null, flash = false;
@@ -119,6 +119,8 @@ function ending() {
   const b = best();
   const total = LEVELS.reduce((n, _, i) => n + b[i], 0), par = LEVELS.reduce((n, L) => n + L.par, 0);
   const starSum = LEVELS.reduce((n, L, i) => n + stars(b[i], L.par), 0);
+  // escaped: forget progress so the next run starts from stage 1 (the sound setting stays)
+  store.del('hjkl.best'); store.del('hjkl.level');
   const lines = [
     ['you@vim:~$ vim stage*.txt', 'dim'],
     [`${LEVELS.length} files edited`, 'dim'],
@@ -131,7 +133,7 @@ function ending() {
     [`total keys  ${total}  (par ${par})`, ''],
     [`stars       ${'★'.repeat(starSum)}${'☆'.repeat(LEVELS.length * 3 - starSum)}  ${starSum}/${LEVELS.length * 3}`, 'g'],
     ['', ''],
-    ['Enter: もう一度 vim に閉じ込められる', 'dim'],
+    ['記録はリセットされました。Enter: もう一度 vim に閉じ込められる', 'dim'],
   ];
   const term = $('term');
   term.classList.add('closing');
@@ -155,7 +157,7 @@ let ended = false, rippling = false;
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
-  if (ended) { if (k === 'Enter') location.reload(); return; }
+  if (ended) { if (k === 'Enter') { ended = false; $('help').hidden = false; location.reload(); } return; }
   if ($('term').classList.contains('shell') || $('term').classList.contains('closing')) return;
   if (k.length > 1 && !['Escape', 'Enter', 'Backspace'].includes(k)) return;
   e.preventDefault();
