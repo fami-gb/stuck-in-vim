@@ -1,11 +1,11 @@
 import { parseLevel, move, collect, createParser, allowed, charAt } from './engine.js';
 import { LEVELS } from './levels.js';
-import { sfx, playMove, playGem, playBump, playUndo, playClear } from './sfx.js';
+import { sfx, playMove, playGem, playBump, playUndo, playClear, playEnding } from './sfx.js';
 
 const $ = id => document.getElementById(id);
 const parser = createParser();
 // localStorage may be missing (sandboxed frames); the game still works without saving.
-const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 let idx = Number(store.get('hjkl.level') || 0);
 sfx.on = store.get('hjkl.sound') !== 'off';
 let lv, pos, mask, keys, history, lastFind, cleared, cmdline = null, flash = false;
@@ -32,8 +32,10 @@ function render() {
   $('buf').innerHTML = lv.grid.map((row, r) => {
     const cells = row.map((_, c) => {
       const ch = charAt(lv, mask, r, c);
-      const cl = [ch === '#' ? 'w' : ch === '*' ? 'g' : '', r === pos[0] && c === pos[1] ? 'c' + (flash ? ' flash' : '') : ''].join(' ').trim();
-      return cl ? `<span class="${cl}">${esc(ch)}</span>` : esc(ch);
+      const cl = [ch === '#' ? 'w' : ch === '*' ? 'g' : '', r === pos[0] && c === pos[1] ? 'c' + (flash ? ' flash' : '') : '', rippling && ch !== ' ' ? 'wave' : ''].join(' ').trim();
+      // clear effect: a ripple spreading out from the cursor
+      const delay = rippling ? ` style="animation-delay:${(Math.abs(r - pos[0]) + Math.abs(c - pos[1])) * 25}ms"` : '';
+      return cl ? `<span class="${cl}"${delay}>${esc(ch)}</span>` : esc(ch);
     }).join('');
     return `<span class="ln${r === pos[0] ? ' cur' : ''}">${r + 1}</span>${cells}`;
   }).join('\n');
@@ -49,7 +51,8 @@ function bump() { playBump(); flash = true; render(); setTimeout(() => { flash =
 
 function runCommand(c) {
   const [name, arg] = c.trim().split(/\s+/);
-  if (name === 'r' || name === 'q' || name === 'e!') return load(idx);
+  if (/^(q|q!|wq|x|qa|qa!|wqa)$/.test(name)) return quit();
+  if (name === 'r' || name === 'e!') return load(idx);
   if (name === 'n') return load(idx + 1);
   if (name === 'N' || name === 'prev') return load(idx - 1);
   if (name === 'e' && arg) return load(Number(arg) - 1);
@@ -84,19 +87,78 @@ function apply(cmd) {
   render();
 }
 
+const allCleared = () => LEVELS.every((_, i) => best()[i]);
+
 function win() {
-  cleared = true;
+  cleared = true; rippling = true;
+  setTimeout(() => { rippling = false; }, 0); // animate only the render right after clearing
   playClear();
   const par = LEVELS[idx].par, s = stars(keys, par);
   const b = best();
   if (!b[idx] || keys < b[idx]) { b[idx] = keys; store.set('hjkl.best', JSON.stringify(b)); }
-  const last = idx === LEVELS.length - 1;
-  msg(`クリア! ${keys} keys (par ${par})  ${'★'.repeat(s)}${'☆'.repeat(3 - s)}   ${last ? '全ステージ制覇! :e 1 で最初から' : 'Enter で次へ / :r で再挑戦'}`, 'ok');
+  const result = `${keys} keys (par ${par})  ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`;
+  const next = allCleared() ? '全ステージ制覇! ついに :q できるようになった' : idx === LEVELS.length - 1 ? ':e で残りのステージへ' : 'Enter で次へ / :r で再挑戦';
+  // vim-style save: the command line types ":w" by itself, then reports "written"
+  const file = `"stage${idx + 1}.txt" ${lv.grid.length}L written`;
+  msg(':', 'ok');
+  setTimeout(() => cleared && msg(':w', 'ok'), 180);
+  setTimeout(() => cleared && msg(`${file} — ${result}   ${next}`, 'ok'), 450);
 }
+
+function quit() {
+  if (!allCleared()) {
+    const left = LEVELS.length - Object.keys(best()).length;
+    msg(`E37: まだ抜け出せない (あと ${left} ステージ)  — 全部クリアするまで :q はできません`, 'err');
+    return bump();
+  }
+  ending();
+}
+
+function ending() {
+  playEnding();
+  const b = best();
+  const total = LEVELS.reduce((n, _, i) => n + b[i], 0), par = LEVELS.reduce((n, L) => n + L.par, 0);
+  const starSum = LEVELS.reduce((n, L, i) => n + stars(b[i], L.par), 0);
+  // escaped: forget progress so the next run starts from stage 1 (the sound setting stays)
+  store.del('hjkl.best'); store.del('hjkl.level');
+  const lines = [
+    ['you@vim:~$ vim stage*.txt', 'dim'],
+    [`${LEVELS.length} files edited`, 'dim'],
+    ['', ''],
+    ['you@vim:~$ echo $?', ''],
+    ['0', ''],
+    ['', ''],
+    ['You escaped vim.', 'big'],
+    ['', ''],
+    [`total keys  ${total}  (par ${par})`, ''],
+    [`stars       ${'★'.repeat(starSum)}${'☆'.repeat(LEVELS.length * 3 - starSum)}  ${starSum}/${LEVELS.length * 3}`, 'g'],
+    ['', ''],
+    ['記録はリセットされました。Enter: もう一度 vim に閉じ込められる', 'dim'],
+  ];
+  const term = $('term');
+  term.classList.add('closing');
+  $('hint').textContent = ''; $('help').hidden = true;
+  setTimeout(() => {
+    term.classList.remove('closing');
+    term.classList.add('shell');
+    term.innerHTML = '<pre id="shell"></pre>';
+    let i = 0;
+    const tick = () => {
+      if (i >= lines.length) { ended = true; return; }
+      const [t, c] = lines[i++];
+      $('shell').insertAdjacentHTML('beforeend', `<div class="${c}">${esc(t) || '&nbsp;'}</div>`);
+      setTimeout(tick, t.startsWith('you@') ? 450 : 160);
+    };
+    tick();
+  }, 700);
+}
+let ended = false, rippling = false;
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
+  if (ended) { if (k === 'Enter') { ended = false; $('help').hidden = false; location.reload(); } return; }
+  if ($('term').classList.contains('shell') || $('term').classList.contains('closing')) return;
   if (k.length > 1 && !['Escape', 'Enter', 'Backspace'].includes(k)) return;
   e.preventDefault();
 

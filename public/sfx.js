@@ -26,3 +26,4 @@ export const playGem = n => { const f = 880 * 2 ** (n / 12); tone(f, 0, 0.08); t
 export const playBump = () => tone(110, 0, 0.12, { type: 'sawtooth', vol: 0.05, to: 70 });
 export const playUndo = () => tone(500, 0, 0.07, { type: 'triangle', vol: 0.05, to: 250 });
 export const playClear = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, i === 3 ? 0.4 : 0.12, { vol: 0.07 }));
+export const playEnding = () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, i === 6 ? 0.8 : 0.16, { type: 'triangle', vol: 0.08 }));
