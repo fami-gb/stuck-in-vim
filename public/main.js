@@ -1,12 +1,13 @@
 import { parseLevel, move, collect, createParser, allowed, charAt } from './engine.js';
 import { LEVELS } from './levels.js';
+import { findFile, hrefOf, hashIndex } from './files.js';
 import { sfx, playMove, playGem, playBump, playUndo, playClear, playEnding } from './sfx.js';
 
 const $ = id => document.getElementById(id);
 const parser = createParser();
 // localStorage may be missing (sandboxed frames); the game still works without saving.
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
-let idx = Number(store.get('hjkl.level') || 0);
+let idx = hashIndex('stage') ?? Number(store.get('hjkl.level') || 0);
 sfx.on = store.get('hjkl.sound') !== 'off';
 let lv, pos, mask, keys, history, lastFind, cleared, cmdline = null, flash = false;
 
@@ -16,6 +17,7 @@ const stars = (k, par) => (k <= par ? 3 : k <= Math.ceil(par * 1.5) ? 2 : 1);
 function load(i) {
   idx = Math.max(0, Math.min(LEVELS.length - 1, i));
   store.set('hjkl.level', idx);
+  window.history.replaceState(null, '', `#stage${idx + 1}`);
   lv = parseLevel(LEVELS[idx].map);
   pos = lv.start; mask = collect(lv, 0, pos); keys = 0; history = []; lastFind = null; cleared = false;
   parser.reset();
@@ -55,7 +57,10 @@ function runCommand(c) {
   if (name === 'r' || name === 'e!') return load(idx);
   if (name === 'n') return load(idx + 1);
   if (name === 'N' || name === 'prev') return load(idx - 1);
-  if (name === 'e' && arg) return load(Number(arg) - 1);
+  if (name === 'e' && arg === '.') { location.href = 'ex.html'; return; }
+  const f = name === 'e' && findFile(arg);
+  if (f) { if (f.page === './') return load(f.i); location.href = hrefOf(f); return; }
+  if (name === 'e' && /^\d+$/.test(arg || '')) return load(Number(arg) - 1);
   if (name === 'set' && (arg === 'sound' || arg === 'nosound')) {
     sfx.on = arg === 'sound';
     store.set('hjkl.sound', sfx.on ? 'on' : 'off');
@@ -157,7 +162,7 @@ let ended = false, rippling = false;
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
-  if (ended) { if (k === 'Enter') { ended = false; $('help').hidden = false; location.reload(); } return; }
+  if (ended) { if (k === 'Enter') { ended = false; $('help').hidden = false; window.history.replaceState(null, '', '#stage1'); location.reload(); } return; }
   if ($('term').classList.contains('shell') || $('term').classList.contains('closing')) return;
   if (k.length > 1 && !['Escape', 'Enter', 'Backspace'].includes(k)) return;
   e.preventDefault();
