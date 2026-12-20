@@ -4,5 +4,8 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
   "previews": {},
+  // routes があると wrangler は workers.dev とプレビュー URL を既定でオフにするので、プレビューだけ明示的にオンにする
+  "workers_dev": false,
+  "preview_urls": true,
   "routes": [{ "pattern": "stuck-in-vim.2424013.xyz", "custom_domain": true }]
 }
