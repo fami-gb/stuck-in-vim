@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stuck in vim — :Ex</title>
+<meta name="claude:search" content="File explorer screen of a vim game, styled like vim's directory listing. Lists the motion stages (stage1.txt…) and the fix-the-code puzzles (fix1.js…) with earned stars; move with j/k and press Enter to open one.">
+<link rel="stylesheet" href="style.css">
+<style> .dir { color:var(--cur); } .hd { color:var(--dim); } .row { display:inline-block; } </style>
+</head>
+<body>
+  <h1>stuck in vim — :Ex</h1>
+  <div id="hint">j / k で選んで Enter で開く</div>
+  <div id="term">
+    <pre id="buf"></pre>
+    <div id="status"><span><span id="mode">NORMAL</span> <span id="info"></span></span><span id="ruler"></span></div>
+    <div id="cmd"></div>
+  </div>
+  <div id="help"><kbd>j</kbd> <kbd>k</kbd> <kbd>gg</kbd> <kbd>G</kbd> 移動　<kbd>Enter</kbd> / <kbd>l</kbd> 開く　<kbd>:e stage3.txt</kbd> 直接開く　<kbd>:q</kbd> 戻る</div>
+  <script type="module" src="ex.js"></script>
+</body>
+</html>

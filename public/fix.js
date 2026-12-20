@@ -1,5 +1,6 @@
 import { createEditor } from './editor.js';
 import { FIXES } from './fixes.js';
+import { findFile, hrefOf, hashIndex } from './files.js';
 import { judge, same } from './judge.js';
 import { sfx, playMove, playBump, playClear } from './sfx.js';
 
@@ -10,11 +11,12 @@ const best = () => JSON.parse(store.get('fix.best') || '{}');
 const stars = (k, par) => (k <= par ? 3 : k <= Math.ceil(par * 1.5) ? 2 : 1);
 const esc = s => s.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
 
-let idx = Number(store.get('fix.level') || 0), ed, cleared, cmdline = null, flash = false, running = false, checked = null;
+let idx = hashIndex('fix') ?? Number(store.get('fix.level') || 0), ed, cleared, cmdline = null, flash = false, running = false, checked = null;
 
 function load(i) {
   idx = Math.max(0, Math.min(FIXES.length - 1, i || 0));
   store.set('fix.level', idx);
+  history.replaceState(null, '', `#fix${idx + 1}`);
   ed = createEditor(FIXES[idx].code);
   cleared = false; cmdline = null;
   msg(`"fix${idx + 1}.js" ${ed.lines.length}L — ${FIXES[idx].name}`);
@@ -71,14 +73,16 @@ function win() {
   const b = best();
   if (!b[idx] || ed.keys < b[idx]) { b[idx] = ed.keys; store.set('fix.best', JSON.stringify(b)); }
   const last = idx === FIXES.length - 1;
-  msg(`"fix${idx + 1}.js" written — ${ed.keys} keys (par ${F.par})  ${'★'.repeat(s)}${'☆'.repeat(3 - s)}   ${last ? '全問クリア! :q で通常モードへ' : 'Enter で次へ / :r で再挑戦'}`, 'ok');
+  msg(`"fix${idx + 1}.js" written — ${ed.keys} keys (par ${F.par})  ${'★'.repeat(s)}${'☆'.repeat(3 - s)}   ${last ? '全問クリア! :Ex でファイル一覧へ' : 'Enter で次へ / :r で再挑戦'}`, 'ok');
   render();
 }
 
 function runCommand(c) {
   const [name, arg] = c.trim().split(/\s+/);
   if (/^(w|wq|x|up)$/.test(name)) return check(true);
-  if (/^q!?$/.test(name)) { location.href = './'; return; }
+  if (/^q!?$/.test(name) || /^(Ex|Explore|E)$/.test(name)) { location.href = 'ex.html'; return; }
+  const f = name === 'e' && findFile(arg);
+  if (f) { if (f.page === 'fix.html') return load(f.i); location.href = hrefOf(f); return; }
   if (name === 'r' || name === 'e!') return load(idx);
   if (name === 'n') return load(idx + 1);
   if (name === 'N') return load(idx - 1);
