@@ -57,7 +57,7 @@ function runCommand(c) {
   if (name === 'r' || name === 'e!') return load(idx);
   if (name === 'n') return load(idx + 1);
   if (name === 'N' || name === 'prev') return load(idx - 1);
-  if (/^(Ex|Explore|E)$/.test(name)) { location.href = 'ex.html'; return; }
+  if (name === 'e' && arg === '.') { location.href = 'ex.html'; return; }
   const f = name === 'e' && findFile(arg);
   if (f) { if (f.page === './') return load(f.i); location.href = hrefOf(f); return; }
   if (name === 'e' && /^\d+$/.test(arg || '')) return load(Number(arg) - 1);

@@ -73,14 +73,14 @@ function win() {
   const b = best();
   if (!b[idx] || ed.keys < b[idx]) { b[idx] = ed.keys; store.set('fix.best', JSON.stringify(b)); }
   const last = idx === FIXES.length - 1;
-  msg(`"fix${idx + 1}.js" written — ${ed.keys} keys (par ${F.par})  ${'★'.repeat(s)}${'☆'.repeat(3 - s)}   ${last ? '全問クリア! :Ex でファイル一覧へ' : 'Enter で次へ / :r で再挑戦'}`, 'ok');
+  msg(`"fix${idx + 1}.js" written — ${ed.keys} keys (par ${F.par})  ${'★'.repeat(s)}${'☆'.repeat(3 - s)}   ${last ? '全問クリア! :e . でファイル一覧へ' : 'Enter で次へ / :r で再挑戦'}`, 'ok');
   render();
 }
 
 function runCommand(c) {
   const [name, arg] = c.trim().split(/\s+/);
   if (/^(w|wq|x|up)$/.test(name)) return check(true);
-  if (/^q!?$/.test(name) || /^(Ex|Explore|E)$/.test(name)) { location.href = 'ex.html'; return; }
+  if (/^q!?$/.test(name) || (name === 'e' && arg === '.')) { location.href = 'ex.html'; return; }
   const f = name === 'e' && findFile(arg);
   if (f) { if (f.page === 'fix.html') return load(f.i); location.href = hrefOf(f); return; }
   if (name === 'r' || name === 'e!') return load(idx);

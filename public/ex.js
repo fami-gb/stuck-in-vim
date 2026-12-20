@@ -36,6 +36,7 @@ const step = d => { const k = picks.indexOf(cur); cur = picks[Math.max(0, Math.m
 function runCommand(c) {
   const [name, arg] = c.trim().split(/\s+/);
   if (/^q!?$/.test(name)) { location.href = './'; return; }
+  if (name === 'e' && arg === '.') { $('cmd').textContent = ''; return; }
   if (name === 'e' && findFile(arg)) return open(findFile(arg));
   $('cmd').textContent = name === 'e' ? `E: "${arg || ''}" というファイルはありません` : `E492: Not an editor command: ${c}`;
 }
