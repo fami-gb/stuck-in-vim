@@ -47,7 +47,10 @@ body.touch #touchbar button { font:inherit; font-size:18px; min-height:42px; pad
 body.touch #touchbar button:active { background:var(--wall); }
 body.touch #touchbar .kb { color:var(--gem); }
 body.touch #touchbar .on { background:var(--cur); color:#1d2021; }
-body.touch { padding-bottom:300px; }
+body.touch { padding-bottom:300px; justify-content:flex-start; }
+body > * { flex-shrink:0; }
+#help-toggle { font:inherit; font-size:14px; color:var(--dim); background:none; border:1px solid var(--wall); border-radius:6px; padding:4px 12px; }
+body.touch:not(.show-help) #help { display:none; }
 @media (max-width:700px) {
   body { justify-content:flex-start; gap:12px; padding-top:16px; }
   #term { max-width:100%; overflow-x:auto; }

@@ -55,8 +55,11 @@ if (matchMedia('(pointer: coarse)').matches) {
       if (key === 'shift') { shiftBtn = b; b.setAttribute('aria-label', '次の文字を大文字に'); }
       if (/^[a-z]$/.test(key)) letters.push(b);
       // pointerdown + preventDefault keeps focus (and the phone keyboard) where it is
+      b.tabIndex = -1;
       b.addEventListener('pointerdown', e => {
         e.preventDefault();
+        const typing = document.activeElement === input;
+        if (key !== 'kbd') setTimeout(() => { if (!typing && document.activeElement === input) input.blur(); });
         if (key === 'kbd') { if (document.activeElement === input) input.blur(); else input.focus(); }
         else if (key === 'shift') setShift(!shift);
         else { press(shift && /^[a-z]$/.test(key) ? key.toUpperCase() : key); if (shift) setShift(false); }
@@ -65,6 +68,18 @@ if (matchMedia('(pointer: coarse)').matches) {
     }
     bar.append(r);
   }
+  // Stop the touch from turning into a click/focus, which on Android can pop the keyboard open.
+  bar.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   document.body.append(input, bar);
+  const help = document.getElementById('help');
+  if (help) {
+    const t = Object.assign(document.createElement('button'), { id: 'help-toggle', textContent: 'キー一覧 ▾' });
+    t.addEventListener('click', () => {
+      const open = document.body.classList.toggle('show-help');
+      t.textContent = open ? 'キー一覧 ▴' : 'キー一覧 ▾';
+      t.blur();
+    });
+    help.before(t);
+  }
   document.getElementById('term').addEventListener('click', () => input.focus());
 }
