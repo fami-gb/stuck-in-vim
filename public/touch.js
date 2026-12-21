@@ -28,19 +28,42 @@ if (matchMedia('(pointer: coarse)').matches) {
 
   const bar = document.createElement('div');
   bar.id = 'touchbar';
-  const keys = [['Esc', 'Escape'], [':', ':'], ['⌫', 'Backspace'], ['⏎', 'Enter'], ['⌨', null],
-    ['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['e'], ['0'], ['$'], ['u']];
-  for (const [label, key = label] of keys) {
-    const b = document.createElement('button');
-    b.textContent = label;
-    if (key === null) { b.className = 'kb'; b.setAttribute('aria-label', 'キーボードを開く'); }
-    // pointerdown + preventDefault keeps focus (and the phone keyboard) where it is
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      if (key === null) { if (document.activeElement === input) input.blur(); else input.focus(); }
-      else press(key);
-    });
-    bar.append(b);
+  const rows = [
+    [['Esc', 'Escape'], [':'], ['⌫', 'Backspace'], ['⏎', 'Enter'], ['⇧', 'shift'], ['⌨', 'kbd']],
+    [['h'], ['j'], ['k'], ['l'], ['w'], ['b']],
+    [['e'], ['f'], ['t'], [';'], [','], ['.']],
+    [['g'], ['x'], ['i'], ['u'], ['$'], ['␣', ' ']],
+    '1234567890'.split('').map(d => [d]),
+  ];
+  let shift = false;
+  const letters = [];
+  const setShift = on => {
+    shift = on;
+    shiftBtn.classList.toggle('on', on);
+    for (const b of letters) b.textContent = on ? b.dataset.key.toUpperCase() : b.dataset.key;
+  };
+  let shiftBtn;
+  for (const row of rows) {
+    const r = document.createElement('div');
+    r.className = 'row';
+    r.style.gridTemplateColumns = `repeat(${row.length}, 1fr)`;
+    for (const [label, key = label] of row) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.dataset.key = key;
+      if (key === 'kbd') { b.className = 'kb'; b.setAttribute('aria-label', 'キーボードを開く'); }
+      if (key === 'shift') { shiftBtn = b; b.setAttribute('aria-label', '次の文字を大文字に'); }
+      if (/^[a-z]$/.test(key)) letters.push(b);
+      // pointerdown + preventDefault keeps focus (and the phone keyboard) where it is
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (key === 'kbd') { if (document.activeElement === input) input.blur(); else input.focus(); }
+        else if (key === 'shift') setShift(!shift);
+        else { press(shift && /^[a-z]$/.test(key) ? key.toUpperCase() : key); if (shift) setShift(false); }
+      });
+      r.append(b);
+    }
+    bar.append(r);
   }
   document.body.append(input, bar);
   document.getElementById('term').addEventListener('click', () => input.focus());
