@@ -30,6 +30,7 @@ const esc = s => s.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&
 
 function render() {
   const L = LEVELS[idx];
+  $('hint').className = '';
   $('hint').textContent = `Stage ${idx + 1}/${LEVELS.length}: ${L.hint}`;
   $('buf').innerHTML = lv.grid.map((row, r) => {
     const cells = row.map((_, c) => {
@@ -108,6 +109,7 @@ function win() {
   msg(':', 'ok');
   setTimeout(() => cleared && msg(':w', 'ok'), 180);
   setTimeout(() => cleared && msg(`${file} — ${result}   ${next}`, 'ok'), 450);
+  if (allCleared()) setTimeout(() => { if (!cleared) return; const h = $('hint'); h.textContent = '全ステージ制覇! ついに :q で vim を脱出できる'; h.className = 'victory'; }, 450);
 }
 
 function quit() {
